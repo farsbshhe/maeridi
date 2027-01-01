@@ -10,7 +10,7 @@ input,textarea,select{width:100%;font:inherit;padding:9px;border:1px solid #cdd8
 iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;background:#fff}.full{position:fixed;inset:0;z-index:5;height:100%;border-radius:0}#close{position:fixed;bottom:16px;left:16px;z-index:6}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block:6px}dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(92%,400px)}dialog::backdrop{background:#17262b88}[hidden]{display:none!important}
 </style></head><body>
-<header><h2>معرضي</h2><button class="alt" id="authBtn">تسجيل الدخول</button></header>
+<header><h2>معرضي</h2><div class="row"><a class="btn alt" href="https://wa.me/966566369019?text=%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D9%85%D8%B9%D8%B1%D8%B6%D9%8A" target="_blank" rel="noopener">خدمة العملاء</a><button class="alt" id="authBtn">تسجيل الدخول</button></div></header>
 <main id="home">
 <section class="hero"><h1>محلك وقائمتك في رابط واحد ترسله للزبون</h1><p>أضف صورك وأسعارك من جوالك، اختر ألوانك، وخلّ الزبون يطلب بالواتساب أو الاتصال.</p><div class="row"><button class="go">ابدأ أو حرّر متجرك</button><b>59 ريال / سنة</b></div></section>
 <section><h2>قوائم تشبه محلك</h2><div class="grid menu">
@@ -20,7 +20,7 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <section><h2>ثلاث خطوات</h2><ol><li>جهّز متجرك وشاهده مباشرة.</li><li>اطلب كود التفعيل بالواتساب.</li><li>انشر وشارك رابطك.</li></ol></section>
 </main>
 <main id="editor" hidden><section>
-<div class="row"><button class="alt" id="back">الرئيسية</button><b id="status">مسودة</b></div>
+<div class="row"><button class="alt" id="back">الرئيسية</button><b id="status">مسودة</b></div><p class="box" id="days" hidden style="margin-bottom:10px;font-weight:600"></p>
 <div class="grid"><div class="box">
 <input id="name" placeholder="اسم المتجر" maxlength="60"><textarea id="desc" placeholder="نبذة عن المتجر" maxlength="300"></textarea><input id="phone" inputmode="numeric" maxlength="10" placeholder="الجوال 05xxxxxxxx">
 <label>الشعار<input type="file" accept="image/*" data-img="logo"></label><label>البنر<input type="file" accept="image/*" data-img="banner"></label>
@@ -80,7 +80,9 @@ const run=f=>async()=>{try{await f();$('auth').close()}catch(e){alert('تعذر 
 $('login').onclick=run(()=>A.signInWithEmailAndPassword(au,$('email').value,$('pass').value));
 $('signup').onclick=run(()=>A.createUserWithEmailAndPassword(au,$('email').value,$('pass').value));
 $('google').onclick=run(()=>A.signInWithPopup(au,new A.GoogleAuthProvider()));
-function showLink(){const u=new URL('store.html?id='+user.uid,location.href).href;$('link').innerHTML='رابط متجرك: <a></a>';const a=$('link').firstChild.nextSibling;a.href=a.textContent=u;$('publish').textContent='تحديث المتجر المنشور'}
+function showLink(){const u=new URL('store.html?id='+user.uid,location.href).href;$('link').innerHTML='رابط متجرك: <a></a>';const a=$('link').firstChild.nextSibling;a.href=a.textContent=u;const left=Math.ceil((store.expiresAt-Date.now())/864e5);$('days').hidden=false;
+ $('days').textContent=!store.active?'متجرك موقوف، تواصل مع خدمة العملاء':left>0?'باقي على انتهاء اشتراكك: '+left+' يوم':'انتهى اشتراكك، اضغط «تجديد الاشتراك»';
+ $('publish').textContent=left>0?'تحديث المتجر المنشور':'تجديد الاشتراك'}
 A.onAuthStateChanged(au,async u=>{user=u;$('authBtn').textContent=u?'خروج':'تسجيل الدخول';
  let local=read(key());
  if(u){try{setDoc(doc(db,'users',u.uid),{email:u.email,lastLogin:Date.now()},{merge:true});
