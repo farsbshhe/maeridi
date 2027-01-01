@@ -27,7 +27,7 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <div class="row"><button class="alt" data-del="logo">حذف الشعار</button><button class="alt" data-del="banner">حذف البنر</button></div>
 <div class="row"><label>رئيسي<input type="color" id="main"></label><label>الخلفية<input type="color" id="bg"></label><label>الأزرار<input type="color" id="btn"></label></div>
 <select id="cols"><option value="1">منتج في كل صف</option><option value="2">منتجان في كل صف</option></select>
-<div id="products"></div><button id="add">إضافة منتج</button></div>
+<label>كم منتج عندك؟ (لين 20)<input type="number" id="count" min="1" max="20" inputmode="numeric" placeholder="مثال: 20"></label><button id="make">جهّز الخانات</button><div id="products" style="margin-block:10px"></div><button id="add">إضافة منتج</button></div>
 <div><p>اضغط أي عنصر في المعاينة لتكبيره أو تصغيره</p><div class="row" id="size" hidden><b id="sizeName"></b><button data-z="1">تكبير +</button><button data-z="-1">تصغير −</button></div>
 <iframe id="pv" src="store.html?preview=1" title="معاينة المتجر"></iframe><button id="close" hidden>إغلاق المعاينة</button>
 <div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div><p id="link"></p></div></div></section></main>
@@ -49,15 +49,20 @@ function change(){const t=Date.now(),k=key(),snap=structuredClone(d),u=user;send
  clearTimeout(timer);if(u)timer=setTimeout(async()=>{try{await setDoc(doc(db,'drafts',u.uid),{t,d:snap});status('محفوظ في الأرشيف والسحابة')}catch{status('محفوظ على جهازك، تعذر حفظ السحابة')}},900)}
 function fill(){fields.forEach(f=>$(f).value=d[f]);const box=$('products');box.innerHTML='';
  d.products.forEach((p,i)=>{const e=document.createElement('div');e.className='box';e.style.marginBottom='8px';
- e.innerHTML='<input data-f="name" placeholder="اسم المنتج"><input data-f="price" placeholder="السعر"><input data-f="desc" placeholder="الوصف"><input type="file" accept="image/*"><div class="row"><button class="alt">رفع لأعلى</button><button class="alt">حذف المنتج</button></div>';
+ e.innerHTML='<b>منتج '+(i+1)+(p.img?' (الصورة مضافة ✓)':'')+'</b><input maxlength="80" data-f="name" placeholder="اسم المنتج"><input maxlength="30" data-f="price" placeholder="السعر"><input maxlength="200" data-f="desc" placeholder="الوصف"><input type="file" accept="image/*"><div class="row"><button class="alt">رفع لأعلى</button><button class="alt">حذف المنتج</button></div>';
  e.querySelectorAll('[data-f]').forEach(x=>{x.value=p[x.dataset.f];x.oninput=()=>{p[x.dataset.f]=x.value;change()}});
- e.querySelector('[type=file]').onchange=async ev=>{const v=await shrink(ev.target.files[0],500);if(v){p.img=v;change()}};
+ e.querySelector('[type=file]').onchange=async ev=>{const v=await shrink(ev.target.files[0],500,32000);if(v){p.img=v;fill();change()}};
  const [up,del]=e.querySelectorAll('button');up.onclick=()=>{if(i){d.products.splice(i-1,0,...d.products.splice(i,1));fill();change()}};
  del.onclick=()=>{if(confirm('حذف المنتج؟')){d.products.splice(i,1);fill();change()}};box.append(e)})}
-async function shrink(file,max){if(!file)return'';try{const im=await createImageBitmap(file),r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const w=c.toDataURL('image/webp',.7);return w.startsWith('data:image/webp')?w:c.toDataURL('image/jpeg',.65)}catch{alert('تعذر قراءة الصورة، جرّب JPG أو PNG');return''}}
+async function shrink(file,max,cap){if(!file)return'';try{const im=await createImageBitmap(file),c=document.createElement('canvas');let k=Math.min(1,max/Math.max(im.width,im.height)),q=.75,out;
+ do{c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  out=c.toDataURL('image/webp',q);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',q);if(q>.5)q-=.1;else k*=.85}while(out.length>cap);return out}catch{alert('تعذر قراءة الصورة، جرّب JPG أو PNG');return''}}
+async function refit(){const fit=async(o,k,max,cap)=>{if(o[k]?.length>cap)o[k]=await shrink(await(await fetch(o[k])).blob(),max,cap)||o[k]};
+ await fit(d,'logo',300,40000);await fit(d,'banner',1100,150000);for(const p of d.products)await fit(p,'img',500,32000)}
 fields.forEach(f=>$(f).oninput=()=>{d[f]=$(f).value;change()});
-document.querySelectorAll('[data-img]').forEach(x=>x.onchange=async()=>{const k=x.dataset.img,v=await shrink(x.files[0],k==='logo'?300:1100);if(v){d[k]=v;change()}});
+document.querySelectorAll('[data-img]').forEach(x=>x.onchange=async()=>{const k=x.dataset.img,v=await shrink(x.files[0],k==='logo'?300:1100,k==='logo'?40000:150000);if(v){d[k]=v;change()}});
 document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{d[x.dataset.del]='';change()});
+$('make').onclick=()=>{const n=Math.min(20,Math.floor(+$('count').value));if(!(n>0))return alert('اكتب عدد المنتجات');while(d.products.length<n)d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
 $('add').onclick=()=>{if(d.products.length>=20)return alert('الحد 20 منتجاً');d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
 const names={title:'اسم المتجر',desc:'النبذة',logo:'الشعار',banner:'البنر',item:'نص المنتجات',photo:'صور المنتجات'};
 addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data.ready){ready=true;send()}if(e.data.sel){sel=e.data.sel;$('size').hidden=false;$('sizeName').textContent=names[sel]}});
@@ -78,7 +83,7 @@ A.onAuthStateChanged(au,async u=>{user=u;$('authBtn').textContent=u?'خروج':'
   const best=[local,c.data(),read('md:guest'),store&&{t:0,d:{...store,phone:store.localPhone}}].filter(Boolean);
   local=[local,c.data()].filter(Boolean).sort((a,b)=>b.t-a.t)[0]||best[0];localStorage.removeItem('md:guest')}catch(e){status('تعذر الاتصال بالسحابة')}}
  if(local){d={...blank(),...local.d};status('متجرك محفوظ في الأرشيف، أكمل التعديل')}
- fill();if(ready)send();if(store){showLink();show(true)}});
+ await refit();fill();if(ready)send();if(store){showLink();show(true)}});
 const payload=()=>{const o={};Object.keys(blank()).forEach(k=>o[k]=d[k]);o.phone='966'+d.phone.slice(1);o.localPhone=d.phone;return o};
 function valid(){if(!d.name.trim())return alert('اكتب اسم المتجر');if(!/^05\d{8}$/.test(d.phone))return alert('الجوال يبدأ بـ 05 ويتكون من 10 أرقام');if(new Blob([JSON.stringify(d)]).size>900000)return alert('الصور كبيرة، احذف بعضها');return true}
 const live=()=>store&&store.expiresAt>Date.now();
