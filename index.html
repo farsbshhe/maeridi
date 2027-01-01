@@ -22,6 +22,7 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <main id="editor" hidden><section>
 <div class="row"><button class="alt" id="back">الرئيسية</button><b id="status">مسودة</b></div><p class="box" id="days" hidden style="margin-bottom:10px;font-weight:600"></p>
 <div class="grid"><div class="box">
+<div class="box" style="margin-bottom:12px;text-align:center"><b>باركود متجرك</b><p id="qrHint">يظهر هنا بعد النشر</p><div id="qr" style="background:#fff;padding:16px;width:max-content;margin:auto" hidden></div><p id="link" style="overflow-wrap:anywhere"></p><button type="button" id="dl" hidden>حفظ الباركود</button></div>
 <input id="name" placeholder="اسم المتجر" maxlength="60"><textarea id="desc" placeholder="نبذة عن المتجر" maxlength="300"></textarea><input id="phone" inputmode="numeric" maxlength="10" placeholder="الجوال 05xxxxxxxx">
 <label>الشعار<input type="file" accept="image/*" data-img="logo"></label><label>البنر<input type="file" accept="image/*" data-img="banner"></label>
 <div class="row"><button class="alt" data-del="logo">حذف الشعار</button><button class="alt" data-del="banner">حذف البنر</button></div>
@@ -32,7 +33,7 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <div id="panel" hidden><div id="products" style="margin-block:10px"></div><button id="saveAll" style="width:100%">حفظ الكل</button></div></div>
 <div><p>اضغط أي عنصر في المعاينة لتكبيره أو تصغيره</p><div class="row" id="size" hidden><b id="sizeName"></b><button data-z="1">تكبير +</button><button data-z="-1">تصغير −</button></div>
 <iframe id="pv" src="store.html?preview=1" title="معاينة المتجر"></iframe><button id="close" hidden>إغلاق المعاينة</button>
-<div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div><p id="link"></p><div id="qr" style="background:#fff;padding:16px;width:max-content;margin:auto" hidden></div><p id="qrNote" hidden>باركود متجرك: اضغط عليه مطولاً لحفظه</p></div></div></section></main>
+<div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div></div></div></section></main>
 <dialog id="auth"><h3>حسابك</h3><input id="email" type="email" placeholder="البريد"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف فأكثر)"><div class="row"><button id="login">دخول</button><button class="alt" id="signup">إنشاء حساب</button><button class="alt" id="google">المتابعة عبر قوقل</button><button class="alt" onclick="auth.close()">إغلاق</button></div></dialog>
 <dialog id="pay"><h3>تفعيل المتجر: 59 ريال / سنة</h3><p>اشتراك سنوي وليس شهرياً.</p><a class="btn" id="wa" target="_blank" rel="noopener">اطلب الكود بالواتساب</a><input id="code" maxlength="12" placeholder="كود التفعيل (12 خانة)" style="margin-top:10px"><div class="row"><button id="activate">تفعيل ونشر</button><button class="alt" onclick="pay.close()">إغلاق</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -81,11 +82,12 @@ const run=f=>async()=>{try{await f();$('auth').close()}catch(e){alert('تعذر 
 $('login').onclick=run(()=>A.signInWithEmailAndPassword(au,$('email').value,$('pass').value));
 $('signup').onclick=run(()=>A.createUserWithEmailAndPassword(au,$('email').value,$('pass').value));
 $('google').onclick=run(()=>A.signInWithPopup(au,new A.GoogleAuthProvider()));
-function showLink(){const u=new URL('store.html?id='+user.uid,location.href).href;$('link').innerHTML='رابط متجرك: <a></a>';const a=$('link').firstChild.nextSibling;a.href=a.textContent=u;$('qr').innerHTML='';$('qr').hidden=$('qrNote').hidden=!window.QRCode;if(window.QRCode)new QRCode($('qr'),{text:u,width:220,height:220});const left=Math.ceil((store.expiresAt-Date.now())/864e5);$('days').hidden=false;
+function showLink(){const u=new URL('store.html?id='+user.uid,location.href).href;$('link').innerHTML='رابط متجرك: <a></a>';const a=$('link').firstChild.nextSibling;a.href=a.textContent=u;$('qr').innerHTML='';$('qr').hidden=$('dl').hidden=!window.QRCode;$('qrHint').hidden=true;if(window.QRCode)new QRCode($('qr'),{text:u,width:220,height:220});const left=Math.ceil((store.expiresAt-Date.now())/864e5);$('days').hidden=false;
  $('days').textContent=!store.active?'متجرك موقوف، تواصل مع خدمة العملاء':left>0?'باقي على انتهاء اشتراكك: '+left+' يوم':'انتهى اشتراكك، اضغط «تجديد الاشتراك»';
  $('publish').textContent=left>0?'تحديث المتجر المنشور':'تجديد الاشتراك'}
 const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 try{if(localStorage.getItem('md_seen')!==day)setDoc(doc(db,'stats',day),{n:increment(1)},{merge:true}).then(()=>localStorage.setItem('md_seen',day)).catch(()=>{})}catch{}
+$('dl').onclick=()=>{const q=$('qr').querySelector('canvas'),c=document.createElement('canvas');c.width=c.height=q.width+80;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(q,40,40);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='barcode.png';a.click()};
 A.onAuthStateChanged(au,async u=>{user=u;$('authBtn').textContent=u?'خروج':'تسجيل الدخول';
  let local=read(key());
  if(u){try{setDoc(doc(db,'users',u.uid),{email:u.email,lastLogin:Date.now()},{merge:true});
