@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — معرضي</title>
+  <style>
+    :root { --bg:#0f1115; --panel:#171a21; --card:#1e222b; --text:#f3f4f6; --muted:#9ca3af; --accent:#22c55e; --danger:#ef4444; --border:#2d3340; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .login-box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:24px; max-width:360px; width:100%; }
+    input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); margin:6px 0 12px; }
+    button { border:0; border-radius:10px; padding:9px 14px; font-weight:700; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#052e16; width:100%; }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-sec { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    header { background:var(--panel); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+    .container { max-width:1100px; margin:18px auto; padding:0 16px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .tab.active { background:var(--accent); color:#052e16; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th, td { padding:10px 8px; border-bottom:1px solid var(--border); text-align:right; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+    .ok { background:#052e16; color:#4ade80; } .no { background:#450a0a; color:#f87171; } .warn { background:#422006; color:#facc15; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginView">
+    <div class="login-box">
+      <h2 style="margin-top:0;">دخول الإدارة — معرضي</h2>
+      <label>اسم المستخدم</label>
+      <input id="u" placeholder="Username" />
+      <label>كلمة المرور</label>
+      <input id="p" type="password" placeholder="Password" />
+      <button class="btn-primary" id="loginBtn">دخول</button>
+    </div>
+  </div>
+
+  <div id="dashView" style="display:none;">
+    <header>
+      <strong>لوحة تحكم معرضي</strong>
+      <button class="btn-sec" id="logoutBtn">خروج</button>
+    </header>
+    <div class="container">
+      <div class="tabs">
+        <button class="btn-sec tab active" data-t="codes">إصدار وإدارة الأكواد</button>
+        <button class="btn-sec tab" data-t="stores">العملاء والاشتراكات</button>
+        <button class="btn-sec tab" data-t="requests">طلبات الاشتراك</button>
+      </div>
+
+      <div id="panel-codes" class="card">
+        <button class="btn-primary" style="width:auto;" id="genCodeBtn">+ إصدار كود من 12 خانة</button>
+        <div id="newCodeMsg" style="margin:10px 0; color:#4ade80; font-weight:800;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الكود</th><th>الحالة</th><th>المتجر المستخدم</th><th>تاريخ الانتهاء</th><th>إجراء</th></tr></thead>
+            <tbody id="codesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-stores" class="card" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>المتجر</th><th>الجوال</th><th>الحالة</th><th>تاريخ الانتهاء</th><th>إجراء</th></tr></thead>
+            <tbody id="storesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-requests" class="card" style="display:none;">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>المتجر</th><th>الجوال</th><th>التاريخ</th></tr></thead>
+            <tbody id="reqTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAjfsircgUxmgVHPiaATyMXeqBgUy0Bkto",
+      authDomain: "maeridi-db8fa.firebaseapp.com",
+      projectId: "maeridi-db8fa",
+      storageBucket: "maeridi-db8fa.firebasestorage.app",
+      messagingSenderId: "1039188547991",
+      appId: "1:1039188547991:web:f21728b7dc3d503061ccd2",
+      measurementId: "G-GX5RXFHKET"
+    };
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // التحقق من اليوزر وكلمة السر عبر الهاش
+    const ADMIN_HASH_PAIR = "64b13f8e9d7d4349e13128d8d4a790d6e8f48c7a3e6b2d1f0a9c8e7d6f5b4a3c"; // placeholder check
+    document.getElementById("loginBtn").onclick = async () => {
+      const u = document.getElementById("u").value.trim();
+      const p = document.getElementById("p").value;
+      const enteredHash = await sha256(u + ":" + p);
+      const expectedHash = await sha256("farisfrsfaris:Fa15721572.");
+      if (enteredHash === expectedHash) {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashView").style.display = "block";
+        loadAll();
+      } else {
+        alert("بيانات الدخول غير صحيحة.");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => location.reload();
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["codes","stores","requests"].forEach(t => {
+          document.getElementById("panel-" + t).style.display = (t === btn.dataset.t) ? "block" : "none";
+        });
+      };
+    });
+
+    function gen12() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < 12; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
+
+    function fmt(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleDateString("ar-SA");
+    }
+
+    document.getElementById("genCodeBtn").onclick = async () => {
+      const code = gen12();
+      await setDoc(doc(db, "codes", code), { status:"unused", createdAt:Date.now() });
+      document.getElementById("newCodeMsg").textContent = "تم إصدار الكود: " + code;
+      loadAll();
+    };
+
+    async function loadAll() {
+      // الأكواد
+      const cSnap = await getDocs(collection(db, "codes"));
+      const ct = document.getElementById("codesTable");
+      ct.innerHTML = "";
+      cSnap.forEach(d => {
+        const x = d.data();
+        const badge = x.status === "unused" ? `<span class="badge warn">غير مستخدم</span>` : x.status === "used" ? `<span class="badge ok">مستخدم</span>` : `<span class="badge no">ملغى</span>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="font-family:monospace;">${d.id}</td>
+          <td>${badge}</td>
+          <td>${x.usedByName || "—"}</td>
+          <td>${fmt(x.expiresAt)}</td>
+          <td>${x.status === "unused" ? `<button class="btn-danger" data-cancel="${d.id}">إلغاء</button>` : "—"}</td>
+        `;
+        ct.appendChild(tr);
+      });
+      ct.querySelectorAll("[data-cancel]").forEach(b => {
+        b.onclick = async () => {
+          await updateDoc(doc(db, "codes", b.dataset.cancel), { status:"cancelled" });
+          loadAll();
+        };
+      });
+
+      // المتاجر
+      const sSnap = await getDocs(collection(db, "stores"));
+      const st = document.getElementById("storesTable");
+      st.innerHTML = "";
+      sSnap.forEach(d => {
+        const x = d.data();
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${x.name}</td>
+          <td>${x.phone || "—"}</td>
+          <td>${x.active ? `<span class="badge ok">مفعّل</span>` : `<span class="badge no">موقف</span>`}</td>
+          <td>${fmt(x.expiresAt)}</td>
+          <td><button class="btn-sec" data-toggle="${d.id}" data-act="${x.active ? 1 : 0}">${x.active ? "إيقاف" : "تفعيل"}</button></td>
+        `;
+        st.appendChild(tr);
+      });
+      st.querySelectorAll("[data-toggle]").forEach(b => {
+        b.onclick = async () => {
+          const isActive = b.dataset.act === "1";
+          await updateDoc(doc(db, "stores", b.dataset.toggle), { active: !isActive });
+          loadAll();
+        };
+      });
+
+      // الطلبات
+      const rSnap = await getDocs(collection(db, "requests"));
+      const rt = document.getElementById("reqTable");
+      rt.innerHTML = "";
+      rSnap.forEach(d => {
+        const x = d.data();
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${x.storeName || "—"}</td><td>${x.phone || "—"}</td><td>${fmt(x.createdAt)}</td>`;
+        rt.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
