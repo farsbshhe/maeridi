@@ -1,334 +1,93 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>معرضي — أنشئ صفحة متجرك فوراً</title>
-  <style>
-    :root { --bg:#0f1115; --panel:#171a21; --card:#1e222b; --text:#f3f4f6; --muted:#9ca3af; --accent:#22c55e; --border:#2d3340; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header.topbar { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--border); background:var(--panel); position:sticky; top:0; z-index:20; }
-    .brand { font-size:1.25rem; font-weight:800; }
-    .layout { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:1280px; margin:18px auto; padding:0 16px; }
-    @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
-    .box { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    h2 { margin:0 0 12px; font-size:1.05rem; }
-    label { display:block; font-size:0.88rem; color:var(--muted); margin:10px 0 5px; }
-    input, textarea, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .btn { border:0; border-radius:10px; padding:10px 14px; cursor:pointer; font-weight:700; }
-    .btn-primary { background:var(--accent); color:#052e16; width:100%; margin-top:14px; font-size:1rem; }
-    .btn-secondary { background:var(--card); color:var(--text); border:1px solid var(--border); }
-    .btn-wa { background:#16a34a; color:#fff; width:100%; margin-top:8px; text-decoration:none; display:block; text-align:center; padding:10px; border-radius:10px; font-weight:700; }
-    .counter { display:flex; align-items:center; gap:10px; margin-top:6px; }
-    .product-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px; }
-    .preview-shell { background:#111318; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
-    .store-banner { height:150px; background:linear-gradient(135deg,#1f2937,#0f172a); background-size:cover; background-position:center; }
-    .store-header { display:flex; gap:14px; align-items:center; padding:16px; }
-    .store-header.rev { flex-direction:row-reverse; }
-    .store-header.col { flex-direction:column; align-items:flex-start; }
-    .store-logo { width:72px; height:72px; border-radius:14px; object-fit:cover; background:var(--card); border:1px solid var(--border); flex-shrink:0; }
-    .store-title { margin:0; font-size:1.5rem; font-weight:900; }
-    .store-desc { margin:4px 0 0; color:var(--muted); font-size:0.92rem; }
-    .actions { display:flex; gap:8px; padding:0 16px 14px; }
-    .actions a { text-decoration:none; padding:9px 12px; border-radius:10px; font-size:0.88rem; font-weight:700; }
-    .call-btn { background:#2563eb; color:#fff; }
-    .wa-btn { background:#16a34a; color:#fff; }
-    .grid-items { display:grid; gap:12px; padding:0 16px 18px; }
-    .grid-items.cols-1 { grid-template-columns:1fr; }
-    .grid-items.cols-2 { grid-template-columns:repeat(2,1fr); }
-    .item-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
-    .item-card img { width:100%; height:130px; object-fit:cover; display:block; background:#0b0d11; }
-    .item-body { padding:10px; }
-    .item-name { font-weight:700; font-size:0.95rem; }
-    .item-meta { color:var(--muted); font-size:0.82rem; margin-top:4px; }
-    .result-box { margin-top:12px; padding:12px; border-radius:12px; background:#052e16; border:1px solid #16a34a; display:none; }
-    .muted { color:var(--muted); font-size:0.84rem; }
-    /* Modal */
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
-    .modal { background:var(--panel); border:1px solid var(--border); border-radius:16px; max-width:420px; width:100%; padding:18px; }
-    .price-tag { background:#052e16; color:#4ade80; border:1px solid #16a34a; padding:8px 12px; border-radius:10px; text-align:center; font-weight:800; margin:10px 0; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">معرضي</div>
-    <span class="muted">السعر: 59 ريال / شهرياً</span>
-  </header>
-
-  <main class="layout">
-    <section class="box">
-      <h2>بيانات المتجر</h2>
-      <label>اسم المتجر</label>
-      <input id="storeName" placeholder="مثال: مطعم الركن" />
-      <div class="row">
-        <div>
-          <label>رقم التواصل (للاتصال والواتساب)</label>
-          <input id="storePhone" placeholder="05XXXXXXXX" />
-        </div>
-        <div>
-          <label>رابط صورة المتجر (اختياري)</label>
-          <input id="storeLogo" placeholder="https://..." />
-        </div>
-      </div>
-      <label>رابط صورة البنر (اختياري)</label>
-      <input id="storeBanner" placeholder="https://..." />
-      <label>نبذة مختصرة</label>
-      <textarea id="storeDesc" rows="2" placeholder="عروض يومية وتوصيل سريع"></textarea>
-      <div class="row">
-        <div>
-          <label>طريقة عرض الهيدر</label>
-          <select id="headerLayout">
-            <option value="row">الصورة يمين والعنوان يسار</option>
-            <option value="rev">الصورة يسار والعنوان يمين</option>
-            <option value="col">العنوان فوق والتفاصيل تحته</option>
-          </select>
-        </div>
-        <div>
-          <label>طريقة عرض المنتجات</label>
-          <select id="gridLayout">
-            <option value="cols-1">فوق بعض (عمود واحد)</option>
-            <option value="cols-2">كل صف صنفين</option>
-          </select>
-        </div>
-      </div>
-      <label>عدد المنتجات</label>
-      <div class="counter">
-        <button type="button" class="btn btn-secondary" id="decBtn">-</button>
-        <strong id="countLabel">1</strong>
-        <button type="button" class="btn btn-secondary" id="incBtn">+</button>
-      </div>
-      <div id="productsForm"></div>
-
-      <button type="button" class="btn btn-primary" id="openCodeModalBtn">نشر المتجر (يتطلب كود التفعيل)</button>
-
-      <div class="result-box" id="resultBox">
-        <div><strong>تم تفعيل ونشر متجرك بنجاح!</strong></div>
-        <div id="storeLinkText" class="muted" style="color:#dcfce7; margin:6px 0; word-break:break-all;"></div>
-        <button type="button" class="btn btn-secondary" id="copyBtn">نسخ الرابط</button>
-      </div>
-    </section>
-
-    <section class="box">
-      <h2>معاينة حية</h2>
-      <div class="preview-shell">
-        <div class="store-banner" id="pvBanner"></div>
-        <div class="store-header" id="pvHeader">
-          <img class="store-logo" id="pvLogo" src="" alt="" onerror="this.style.display='none'" />
-          <div>
-            <h1 class="store-title" id="pvTitle">اسم المتجر</h1>
-            <p class="store-desc" id="pvDesc">نبذة المتجر تظهر هنا</p>
-          </div>
-        </div>
-        <div class="actions">
-          <a class="call-btn" id="pvCall" href="tel:">اتصال</a>
-          <a class="wa-btn" id="pvWa" href="#" target="_blank" rel="noopener">واتساب</a>
-        </div>
-        <div class="grid-items cols-1" id="pvGrid"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- نافذة طلب كود التفعيل -->
-  <div class="modal-bg" id="codeModal">
-    <div class="modal">
-      <h2 style="margin-top:0;">تفعيل المتجر</h2>
-      <div class="price-tag">سعر الاشتراك: 59 ريال سعودي (لمدة 30 يوم)</div>
-      <p class="muted" style="margin:6px 0;">
-        احصل على كود التفعيل المكون من 12 خانة عبر التواصل معنا في واتساب على الرقم:
-        <strong style="color:#fff;">0566369019</strong>
-      </p>
-      <a id="waRequestLink" class="btn-wa" href="https://wa.me/966566369019" target="_blank" rel="noopener">
-        اطلب الكود من واتساب (0566369019)
-      </a>
-      <label style="margin-top:14px;">أدخل كود التفعيل (12 خانة)</label>
-      <input id="activationCodeInput" placeholder="مثال: ABCD1234EFGH" maxlength="12" style="text-transform:uppercase; letter-spacing:1.5px; text-align:center;" />
-      <div class="row" style="margin-top:12px;">
-        <button type="button" class="btn btn-primary" id="confirmActivateBtn" style="margin-top:0;">تفعيل ونشر</button>
-        <button type="button" class="btn btn-secondary" id="closeModalBtn">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAjfsircgUxmgVHPiaATyMXeqBgUy0Bkto",
-      authDomain: "maeridi-db8fa.firebaseapp.com",
-      projectId: "maeridi-db8fa",
-      storageBucket: "maeridi-db8fa.firebasestorage.app",
-      messagingSenderId: "1039188547991",
-      appId: "1:1039188547991:web:f21728b7dc3d503061ccd2",
-      measurementId: "G-GX5RXFHKET"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let productCount = 1;
-    const productsData = [{ name:"", price:"", desc:"", img:"" }];
-    const el = (id) => document.getElementById(id);
-
-    function normalizePhone(raw) {
-      const digits = (raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("966")) return digits;
-      if (digits.startsWith("0")) return "966" + digits.slice(1);
-      return "966" + digits;
-    }
-
-    function renderProductForms() {
-      const container = el("productsForm");
-      container.innerHTML = "";
-      for (let i = 0; i < productCount; i++) {
-        const p = productsData[i] || { name:"", price:"", desc:"", img:"" };
-        const card = document.createElement("div");
-        card.className = "product-card";
-        card.innerHTML = `
-          <strong>منتج #${i + 1}</strong>
-          <div class="row">
-            <div><label>اسم المنتج</label><input data-i="${i}" data-f="name" value="${p.name}" placeholder="اسم الصنف" /></div>
-            <div><label>السعر (اختياري)</label><input data-i="${i}" data-f="price" value="${p.price}" placeholder="مثال: 25 ر.س" /></div>
-          </div>
-          <label>رابط صورة المنتج</label>
-          <input data-i="${i}" data-f="img" value="${p.img}" placeholder="https://..." />
-          <label>تفاصيل اختيارية</label>
-          <input data-i="${i}" data-f="desc" value="${p.desc}" placeholder="وصف مختصر" />
-        `;
-        container.appendChild(card);
-      }
-      container.querySelectorAll("input").forEach(inp => {
-        inp.addEventListener("input", e => {
-          const idx = Number(e.target.dataset.i);
-          productsData[idx] = productsData[idx] || { name:"", price:"", desc:"", img:"" };
-          productsData[idx][e.target.dataset.f] = e.target.value;
-          updatePreview();
-        });
-      });
-    }
-
-    function updatePreview() {
-      el("pvTitle").textContent = el("storeName").value.trim() || "اسم المتجر";
-      el("pvDesc").textContent = el("storeDesc").value.trim() || "نبذة المتجر تظهر هنا";
-      const logo = el("storeLogo").value.trim();
-      const banner = el("storeBanner").value.trim();
-      const pvLogo = el("pvLogo");
-      if (logo) { pvLogo.src = logo; pvLogo.style.display = "block"; } else { pvLogo.style.display = "none"; }
-      el("pvBanner").style.backgroundImage = banner ? `url("${banner}")` : "";
-      el("pvHeader").className = "store-header " + (el("headerLayout").value === "row" ? "" : el("headerLayout").value);
-      const phoneNorm = normalizePhone(el("storePhone").value);
-      el("pvCall").href = phoneNorm ? `tel:+${phoneNorm}` : "#";
-      el("pvWa").href = phoneNorm ? `https://wa.me/${phoneNorm}` : "#";
-      const grid = el("pvGrid");
-      grid.className = "grid-items " + el("gridLayout").value;
-      grid.innerHTML = "";
-      for (let i = 0; i < productCount; i++) {
-        const p = productsData[i] || {};
-        const item = document.createElement("div");
-        item.className = "item-card";
-        item.innerHTML = `
-          ${p.img ? `<img src="${p.img}" alt="" onerror="this.style.display='none'" />` : `<div style="height:80px;background:#12151c"></div>`}
-          <div class="item-body">
-            <div class="item-name">${p.name || `منتج #${i + 1}`}</div>
-            <div class="item-meta">${p.price ? p.price + " • " : ""}${p.desc || ""}</div>
-          </div>
-        `;
-        grid.appendChild(item);
-      }
-    }
-
-    el("incBtn").onclick = () => { productCount++; productsData.push({name:"",price:"",desc:"",img:""}); el("countLabel").textContent = productCount; renderProductForms(); updatePreview(); };
-    el("decBtn").onclick = () => { if (productCount <= 1) return; productCount--; el("countLabel").textContent = productCount; renderProductForms(); updatePreview(); };
-    ["storeName","storePhone","storeLogo","storeBanner","storeDesc","headerLayout","gridLayout"].forEach(id => {
-      el(id).addEventListener("input", updatePreview);
-      el(id).addEventListener("change", updatePreview);
-    });
-
-    el("openCodeModalBtn").onclick = async () => {
-      const name = el("storeName").value.trim();
-      if (!name) return alert("اكتب اسم المتجر أولاً.");
-      const phone = el("storePhone").value.trim();
-      const msg = encodeURIComponent(`السلام عليكم، أرغب في كود تفعيل لمنصة معرضي (59 ريال) لمتجر: ${name} - رقمي: ${phone}`);
-      el("waRequestLink").href = `https://wa.me/966566369019?text=${msg}`;
-      el("codeModal").style.display = "flex";
-      // تسجيل طلب اشتراك في لوحة الأدمن
-      try {
-        await addDoc(collection(db, "requests"), {
-          storeName: name,
-          phone: normalizePhone(phone),
-          status: "pending",
-          createdAt: Date.now()
-        });
-      } catch(e) {}
-    };
-
-    el("closeModalBtn").onclick = () => { el("codeModal").style.display = "none"; };
-
-    el("confirmActivateBtn").onclick = async () => {
-      const code = el("activationCodeInput").value.trim().toUpperCase();
-      if (code.length !== 12) return alert("الكود يجب أن يتكون من 12 خانة.");
-      const btn = el("confirmActivateBtn");
-      btn.disabled = true; btn.textContent = "جاري التحقق...";
-
-      try {
-        const codeRef = doc(db, "codes", code);
-        const codeSnap = await getDoc(codeRef);
-        if (!codeSnap.exists()) {
-          alert("الكود غير صحيح أو غير موجود.");
-          btn.disabled = false; btn.textContent = "تفعيل ونشر"; return;
-        }
-        const cData = codeSnap.data();
-        if (cData.status !== "unused") {
-          alert(cData.status === "used" ? "هذا الكود مستخدم مسبقاً." : "هذا الكود ملغى.");
-          btn.disabled = false; btn.textContent = "تفعيل ونشر"; return;
-        }
-
-        const storeName = el("storeName").value.trim();
-        const slug = (storeName.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, "-").replace(/^-|-$/g, "") || "store") + "-" + Math.random().toString(36).slice(2, 6);
-        const now = Date.now();
-        const expiresAt = now + (30 * 24 * 60 * 60 * 1000); // 30 يوم
-
-        await setDoc(doc(db, "stores", slug), {
-          name: storeName,
-          phone: normalizePhone(el("storePhone").value),
-          logo: el("storeLogo").value.trim(),
-          banner: el("storeBanner").value.trim(),
-          desc: el("storeDesc").value.trim(),
-          headerLayout: el("headerLayout").value,
-          gridLayout: el("gridLayout").value,
-          products: productsData.slice(0, productCount),
-          codeUsed: code,
-          active: true,
-          createdAt: now,
-          expiresAt: expiresAt
-        });
-
-        await updateDoc(codeRef, {
-          status: "used",
-          usedByStore: slug,
-          usedByName: storeName,
-          usedAt: now,
-          expiresAt: expiresAt
-        });
-
-        const baseUrl = window.location.href.replace(/index\.html.*$/, "").replace(/\?.*$/, "");
-        const shareUrl = `${baseUrl}store.html?id=${encodeURIComponent(slug)}`;
-        el("codeModal").style.display = "none";
-        el("storeLinkText").textContent = shareUrl;
-        el("resultBox").style.display = "block";
-        el("copyBtn").onclick = () => navigator.clipboard?.writeText(shareUrl);
-      } catch (err) {
-        alert("حدث خطأ: " + err.message);
-      } finally {
-        btn.disabled = false; btn.textContent = "تفعيل ونشر";
-      }
-    };
-
-    renderProductForms();
-    updatePreview();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معرضي | متجرك برابط واحد</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:#0e7c6b;--bg:#f5f7f8;--i:#17262b}*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--i);font:16px/1.7 'IBM Plex Sans Arabic',sans-serif}h1,h2,h3{font-family:Alexandria,sans-serif;line-height:1.4}
+header,section{max-width:940px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center}
+button,.btn{font:600 15px 'IBM Plex Sans Arabic';border:0;border-radius:10px;padding:10px 18px;background:var(--p);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}.alt{background:#e4efed;color:var(--p)}
+.hero{padding-block:40px}.hero h1{font-size:clamp(28px,7vw,48px);margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.box{background:#fff;border:1px solid #e1e7e9;border-radius:16px;padding:16px}.menu p{display:flex;justify-content:space-between;border-bottom:1px dashed #cdd8da;padding:6px 0}
+input,textarea,select{width:100%;font:inherit;padding:9px;border:1px solid #cdd8da;border-radius:9px;background:#fff;margin-bottom:8px}input[type=color]{height:42px;padding:3px}
+iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;background:#fff}.full{position:fixed;inset:0;z-index:5;height:100%;border-radius:0}#close{position:fixed;bottom:16px;left:16px;z-index:6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block:6px}dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(92%,400px)}dialog::backdrop{background:#17262b88}[hidden]{display:none!important}
+</style></head><body>
+<header><h2>معرضي</h2><button class="alt" id="authBtn">تسجيل الدخول</button></header>
+<main id="home">
+<section class="hero"><h1>محلك وقائمتك في رابط واحد ترسله للزبون</h1><p>أضف صورك وأسعارك من جوالك، اختر ألوانك، وخلّ الزبون يطلب بالواتساب أو الاتصال.</p><div class="row"><button class="go">ابدأ أو حرّر متجرك</button><b>59 ريال / سنة</b></div></section>
+<section><h2>قوائم تشبه محلك</h2><div class="grid menu">
+<div class="box"><h3>☕ مقهى</h3><p>قهوة اليوم<b>9 ر.س</b></p><p>لاتيه بارد<b>18 ر.س</b></p><p>كوكيز<b>12 ر.س</b></p></div>
+<div class="box"><h3>🍰 حلويات منزلية</h3><p>كيكة التمر<b>85 ر.س</b></p><p>بوكس معمول<b>60 ر.س</b></p><p>تشيز كيك<b>110 ر.س</b></p></div>
+<div class="box"><h3>🌸 عطور وبخور</h3><p>عطر 50 مل<b>120 ر.س</b></p><p>دهن عود<b>150 ر.س</b></p><p>مبثوث<b>45 ر.س</b></p></div></div></section>
+<section><h2>ثلاث خطوات</h2><ol><li>جهّز متجرك وشاهده مباشرة.</li><li>اطلب كود التفعيل بالواتساب.</li><li>انشر وشارك رابطك.</li></ol></section>
+</main>
+<main id="editor" hidden><section>
+<div class="row"><button class="alt" id="back">الرئيسية</button><b id="status">مسودة</b></div>
+<div class="grid"><div class="box">
+<input id="name" placeholder="اسم المتجر" maxlength="60"><textarea id="desc" placeholder="نبذة عن المتجر" maxlength="300"></textarea><input id="phone" inputmode="numeric" maxlength="10" placeholder="الجوال 05xxxxxxxx">
+<label>الشعار<input type="file" accept="image/*" data-img="logo"></label><label>البنر<input type="file" accept="image/*" data-img="banner"></label>
+<div class="row"><button class="alt" data-del="logo">حذف الشعار</button><button class="alt" data-del="banner">حذف البنر</button></div>
+<div class="row"><label>رئيسي<input type="color" id="main"></label><label>الخلفية<input type="color" id="bg"></label><label>الأزرار<input type="color" id="btn"></label></div>
+<select id="cols"><option value="1">منتج في كل صف</option><option value="2">منتجان في كل صف</option></select>
+<div id="products"></div><button id="add">إضافة منتج</button></div>
+<div><p>اضغط أي عنصر في المعاينة لتكبيره أو تصغيره</p><div class="row" id="size" hidden><b id="sizeName"></b><button data-z="1">تكبير +</button><button data-z="-1">تصغير −</button></div>
+<iframe id="pv" src="store.html?preview=1" title="معاينة المتجر"></iframe><button id="close" hidden>إغلاق المعاينة</button>
+<div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div><p id="link"></p></div></div></section></main>
+<dialog id="auth"><h3>حسابك</h3><input id="email" type="email" placeholder="البريد"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف فأكثر)"><div class="row"><button id="login">دخول</button><button class="alt" id="signup">إنشاء حساب</button><button class="alt" id="google">المتابعة عبر قوقل</button><button class="alt" onclick="auth.close()">إغلاق</button></div></dialog>
+<dialog id="pay"><h3>تفعيل المتجر: 59 ريال / سنة</h3><p>اشتراك سنوي وليس شهرياً.</p><a class="btn" id="wa" target="_blank" rel="noopener">اطلب الكود بالواتساب</a><input id="code" maxlength="12" placeholder="كود التفعيل (12 خانة)" style="margin-top:10px"><div class="row"><button id="activate">تفعيل ونشر</button><button class="alt" onclick="pay.close()">إغلاق</button></div></dialog>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAjfsircgUxmgVHPiaATyMXeqBgUy0Bkto",authDomain:"maeridi-db8fa.firebaseapp.com",projectId:"maeridi-db8fa",storageBucket:"maeridi-db8fa.firebasestorage.app",messagingSenderId:"1039188547991",appId:"1:1039188547991:web:f21728b7dc3d503061ccd2"}),au=A.getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const blank=()=>({name:'',desc:'',phone:'',logo:'',banner:'',main:'#0e7c6b',bg:'#f5f7f8',btn:'#0e7c6b',cols:'1',sizes:{},products:[{name:'',price:'',desc:'',img:''}]});
+const fields=['name','desc','phone','main','bg','btn','cols'];
+let d=blank(),user=null,store=null,sel='',timer,ready=false;
+const key=()=>'md:'+(user?.uid||'guest'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const status=t=>$('status').textContent=t;
+const send=()=>$('pv').contentWindow.postMessage({d,live:!!store},location.origin);
+function change(){const t=Date.now(),k=key(),snap=structuredClone(d),u=user;send();
+ try{localStorage.setItem(k,JSON.stringify({t,d:snap}));status('محفوظ في الأرشيف على جهازك')}catch{status('مساحة الجهاز ممتلئة')}
+ clearTimeout(timer);if(u)timer=setTimeout(async()=>{try{await setDoc(doc(db,'drafts',u.uid),{t,d:snap});status('محفوظ في الأرشيف والسحابة')}catch{status('محفوظ على جهازك، تعذر حفظ السحابة')}},900)}
+function fill(){fields.forEach(f=>$(f).value=d[f]);const box=$('products');box.innerHTML='';
+ d.products.forEach((p,i)=>{const e=document.createElement('div');e.className='box';e.style.marginBottom='8px';
+ e.innerHTML='<input data-f="name" placeholder="اسم المنتج"><input data-f="price" placeholder="السعر"><input data-f="desc" placeholder="الوصف"><input type="file" accept="image/*"><div class="row"><button class="alt">رفع لأعلى</button><button class="alt">حذف المنتج</button></div>';
+ e.querySelectorAll('[data-f]').forEach(x=>{x.value=p[x.dataset.f];x.oninput=()=>{p[x.dataset.f]=x.value;change()}});
+ e.querySelector('[type=file]').onchange=async ev=>{const v=await shrink(ev.target.files[0],500);if(v){p.img=v;change()}};
+ const [up,del]=e.querySelectorAll('button');up.onclick=()=>{if(i){d.products.splice(i-1,0,...d.products.splice(i,1));fill();change()}};
+ del.onclick=()=>{if(confirm('حذف المنتج؟')){d.products.splice(i,1);fill();change()}};box.append(e)})}
+async function shrink(file,max){if(!file)return'';try{const im=await createImageBitmap(file),r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const w=c.toDataURL('image/webp',.7);return w.startsWith('data:image/webp')?w:c.toDataURL('image/jpeg',.65)}catch{alert('تعذر قراءة الصورة، جرّب JPG أو PNG');return''}}
+fields.forEach(f=>$(f).oninput=()=>{d[f]=$(f).value;change()});
+document.querySelectorAll('[data-img]').forEach(x=>x.onchange=async()=>{const k=x.dataset.img,v=await shrink(x.files[0],k==='logo'?300:1100);if(v){d[k]=v;change()}});
+document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{d[x.dataset.del]='';change()});
+$('add').onclick=()=>{if(d.products.length>=20)return alert('الحد 20 منتجاً');d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
+const names={title:'اسم المتجر',desc:'النبذة',logo:'الشعار',banner:'البنر',item:'نص المنتجات',photo:'صور المنتجات'};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data.ready){ready=true;send()}if(e.data.sel){sel=e.data.sel;$('size').hidden=false;$('sizeName').textContent=names[sel]}});
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{d.sizes[sel]=Math.min(1.8,Math.max(.6,(d.sizes[sel]||1)+.1*b.dataset.z));change()});
+const full=on=>{$('pv').classList.toggle('full',on);$('close').hidden=!on};$('full').onclick=()=>full(true);$('close').onclick=()=>full(false);
+const show=on=>{$('editor').hidden=!on;$('home').hidden=on;scrollTo(0,0);if(ready)send()};
+document.querySelector('.go').onclick=()=>show(true);$('back').onclick=()=>show(false);
+$('authBtn').onclick=()=>user?A.signOut(au).then(()=>location.reload()):$('auth').showModal();
+const run=f=>async()=>{try{await f();$('auth').close()}catch(e){alert('تعذر الدخول: '+e.code)}};
+$('login').onclick=run(()=>A.signInWithEmailAndPassword(au,$('email').value,$('pass').value));
+$('signup').onclick=run(()=>A.createUserWithEmailAndPassword(au,$('email').value,$('pass').value));
+$('google').onclick=run(()=>A.signInWithPopup(au,new A.GoogleAuthProvider()));
+function showLink(){const u=new URL('store.html?id='+user.uid,location.href).href;$('link').innerHTML='رابط متجرك: <a></a>';const a=$('link').firstChild.nextSibling;a.href=a.textContent=u;$('publish').textContent='تحديث المتجر المنشور'}
+A.onAuthStateChanged(au,async u=>{user=u;$('authBtn').textContent=u?'خروج':'تسجيل الدخول';
+ let local=read(key());
+ if(u){try{setDoc(doc(db,'users',u.uid),{email:u.email,lastLogin:Date.now()},{merge:true});
+  const [c,s]=await Promise.all([getDoc(doc(db,'drafts',u.uid)),getDoc(doc(db,'stores',u.uid))]);store=s.data()||null;
+  const best=[local,c.data(),read('md:guest'),store&&{t:0,d:{...store,phone:store.localPhone}}].filter(Boolean);
+  local=[local,c.data()].filter(Boolean).sort((a,b)=>b.t-a.t)[0]||best[0];localStorage.removeItem('md:guest')}catch(e){status('تعذر الاتصال بالسحابة')}}
+ if(local){d={...blank(),...local.d};status('متجرك محفوظ في الأرشيف، أكمل التعديل')}
+ fill();if(ready)send();if(store){showLink();show(true)}});
+const payload=()=>{const o={};Object.keys(blank()).forEach(k=>o[k]=d[k]);o.phone='966'+d.phone.slice(1);o.localPhone=d.phone;return o};
+function valid(){if(!d.name.trim())return alert('اكتب اسم المتجر');if(!/^05\d{8}$/.test(d.phone))return alert('الجوال يبدأ بـ 05 ويتكون من 10 أرقام');if(new Blob([JSON.stringify(d)]).size>900000)return alert('الصور كبيرة، احذف بعضها');return true}
+const live=()=>store&&store.expiresAt>Date.now();
+$('publish').onclick=async()=>{if(!valid())return;if(!user)return $('auth').showModal();
+ if(live()){try{await updateDoc(doc(db,'stores',user.uid),payload());alert('تم تحديث المتجر')}catch(e){alert('تعذر التحديث: '+e.code)}return}
+ $('wa').href='https://wa.me/966566369019?text='+encodeURIComponent(`أرغب في كود تفعيل معرضي (59 ريال / سنة) لمتجر: ${d.name} - ${d.phone}`);$('pay').showModal();
+ setDoc(doc(db,'requests',user.uid),{storeName:d.name,phone:d.phone,email:user.email,createdAt:Date.now()}).catch(()=>{})};
+$('activate').onclick=async()=>{const code=$('code').value.trim().toUpperCase();if(code.length!==12)return alert('الكود 12 خانة');if(!valid())return;$('activate').disabled=true;
+ try{const now=Date.now(),expiresAt=now+365*864e5,b=writeBatch(db),s={...payload(),ownerUid:user.uid,code,active:true,createdAt:now,expiresAt};
+ b.set(doc(db,'stores',user.uid),s);b.update(doc(db,'codes',code),{status:'used',uid:user.uid,usedByName:d.name,usedAt:now,expiresAt});await b.commit();store=s;$('pay').close();showLink();send();alert('تم نشر متجرك لمدة سنة')}
+ catch{alert('الكود غير صحيح أو مستخدم أو ملغى')}$('activate').disabled=false};
+</script></body></html>

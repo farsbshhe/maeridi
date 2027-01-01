@@ -1,88 +1,26 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عرض المتجر — معرضي</title>
-  <style>
-    :root { --bg:#0f1115; --card:#1e222b; --text:#f3f4f6; --muted:#9ca3af; --border:#2d3340; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    .wrap { max-width:720px; margin:0 auto; min-height:100vh; background:#111318; border-inline:1px solid var(--border); }
-    .banner { height:180px; background:linear-gradient(135deg,#1f2937,#0f172a); background-size:cover; background-position:center; }
-    .header { display:flex; gap:14px; align-items:center; padding:16px; }
-    .header.rev { flex-direction:row-reverse; }
-    .header.col { flex-direction:column; align-items:flex-start; }
-    .logo { width:78px; height:78px; border-radius:16px; object-fit:cover; border:1px solid var(--border); background:var(--card); }
-    h1 { margin:0; font-size:1.6rem; }
-    p { margin:4px 0 0; color:var(--muted); }
-    .actions { display:flex; gap:10px; padding:0 16px 16px; }
-    .actions a { flex:1; text-align:center; text-decoration:none; padding:11px; border-radius:12px; font-weight:700; color:#fff; }
-    .call { background:#2563eb; } .wa { background:#16a34a; }
-    .grid { display:grid; gap:12px; padding:0 16px 24px; }
-    .cols-1 { grid-template-columns:1fr; } .cols-2 { grid-template-columns:repeat(2,1fr); }
-    .item { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    .item img { width:100%; height:150px; object-fit:cover; display:block; }
-    .body { padding:12px; }
-    .center { text-align:center; padding:60px 20px; color:var(--muted); }
-  </style>
-</head>
-<body>
-  <div class="wrap" id="app"><div class="center">جاري تحميل المتجر...</div></div>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAjfsircgUxmgVHPiaATyMXeqBgUy0Bkto",
-      authDomain: "maeridi-db8fa.firebaseapp.com",
-      projectId: "maeridi-db8fa",
-      storageBucket: "maeridi-db8fa.firebasestorage.app",
-      messagingSenderId: "1039188547991",
-      appId: "1:1039188547991:web:f21728b7dc3d503061ccd2",
-      measurementId: "G-GX5RXFHKET"
-    };
-    const db = getFirestore(initializeApp(firebaseConfig));
-    const id = new URLSearchParams(window.location.search).get("id");
-    const root = document.getElementById("app");
-
-    if (!id) {
-      root.innerHTML = `<div class="center">الرابط غير صحيح.</div>`;
-    } else {
-      const snap = await getDoc(doc(db, "stores", id));
-      if (!snap.exists()) {
-        root.innerHTML = `<div class="center">المتجر غير موجود.</div>`;
-      } else {
-        const s = snap.data();
-        if (!s.active || (s.expiresAt && Date.now() > s.expiresAt)) {
-          root.innerHTML = `<div class="center">هذا المتجر متوقف أو انتهى اشتراكه.</div>`;
-        } else {
-          document.title = s.name;
-          root.innerHTML = `
-            <div class="banner" style="${s.banner ? `background-image:url('${s.banner}')` : ''}"></div>
-            <div class="header ${s.headerLayout === 'row' ? '' : s.headerLayout}">
-              ${s.logo ? `<img class="logo" src="${s.logo}" alt="" />` : ''}
-              <div><h1>${s.name}</h1><p>${s.desc || ''}</p></div>
-            </div>
-            <div class="actions">
-              <a class="call" href="tel:+${s.phone || ''}">اتصال</a>
-              <a class="wa" href="https://wa.me/${s.phone || ''}" target="_blank" rel="noopener">واتساب</a>
-            </div>
-            <div class="grid ${s.gridLayout || 'cols-1'}">
-              ${(s.products || []).map(p => `
-                <div class="item">
-                  ${p.img ? `<img src="${p.img}" alt="" />` : ''}
-                  <div class="body">
-                    <strong>${p.name || ''}</strong>
-                    <div style="color:#9ca3af;font-size:0.86rem;margin-top:4px;">${p.price ? p.price + ' • ' : ''}${p.desc || ''}</div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        }
-      }
-    }
-  </script>
-</body>
-</html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>متجر | معرضي</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600&family=IBM+Plex+Sans+Arabic&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font:16px/1.7 'IBM Plex Sans Arabic',sans-serif;background:#f5f7f8;color:#17262b}#app{max-width:700px;margin:auto;padding-bottom:40px;text-align:center}h1,h3{font-family:Alexandria,sans-serif}img{max-width:100%;object-fit:cover}.list{display:grid;gap:12px;padding:14px}.item{background:#fff;color:#17262b;border-radius:14px;overflow:hidden;padding-bottom:10px}.item img{width:100%;display:block}a{display:inline-block;color:#fff;padding:10px 28px;border-radius:10px;margin:10px 4px;text-decoration:none}.badge{position:sticky;top:0;background:#ffd25e;color:#3d2c00;padding:6px;font-weight:700}.pick [data-k]{cursor:pointer}.pick [data-k]:hover{outline:2px dashed #888}</style></head><body><div id="app">جاري التحميل</div>
+<script type="module">
+const app=document.getElementById('app'),q=new URLSearchParams(location.search);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const img=v=>/^(data:image\/|https:\/\/)/.test(v||'')?esc(v):'',col=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f;
+const ink=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140?'#17262b':'#fff'};
+function render(s,badge){const z=k=>Math.min(1.8,Math.max(.6,+s.sizes?.[k]||1)),main=col(s.main,'#0e7c6b'),btn=col(s.btn,main),bg=col(s.bg,'#f5f7f8'),phone=String(s.phone||'').replace(/\D/g,'');
+ document.body.style.background=bg;document.body.style.color=ink(bg);
+ app.innerHTML=(badge?`<div class="badge">${badge}</div>`:'')+
+ `<div data-k="banner" style="height:${170*z('banner')}px;background:${main} center/cover;${img(s.banner)?`background-image:url('${img(s.banner)}')`:''}"></div>`+
+ (img(s.logo)?`<img data-k="logo" src="${img(s.logo)}" alt="" style="width:${90*z('logo')}px;height:${90*z('logo')}px;border-radius:50%;margin-top:-30px;border:3px solid #fff">`:'')+
+ `<h1 data-k="title" style="color:${main};font-size:${28*z('title')}px">${esc(s.name||'اسم المتجر')}</h1><p data-k="desc" style="font-size:${16*z('desc')}px">${esc(s.desc)}</p>`+
+ `<a style="background:${btn};color:${ink(btn)}" href="tel:+${phone}">اتصال</a><a style="background:${btn};color:${ink(btn)}" href="https://wa.me/${phone}" target="_blank" rel="noopener">واتساب</a>`+
+ `<div class="list" style="grid-template-columns:repeat(${String(s.cols||s.gridLayout).includes('2')?2:1},1fr)">${(s.products||[]).map(p=>`<div class="item">${img(p.img)?`<img data-k="photo" src="${img(p.img)}" alt="" style="height:${160*z('photo')}px">`:''}<div data-k="item" style="font-size:${16*z('item')}px"><h3 style="font-size:1em">${esc(p.name)}</h3><b style="color:${main}">${esc(p.price)}</b><p>${esc(p.desc)}</p></div></div>`).join('')}</div>`}
+if(q.has('preview')&&parent!==window){document.body.className='pick';
+ addEventListener('message',e=>{if(e.origin===location.origin&&e.data.d){const d=e.data.d;render({...d,phone:'966'+d.phone.slice(1)},e.data.live?'معاينة: التعديلات غير منشورة حتى تضغط تحديث':'غير منشور')}});
+ app.onclick=e=>{e.preventDefault();const k=e.target.closest('[data-k]');if(k)parent.postMessage({sel:k.dataset.k},location.origin)};
+ parent.postMessage({ready:1},location.origin)}
+else{try{const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+ const {getFirestore,doc,getDoc}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+ const s=(await getDoc(doc(getFirestore(initializeApp({apiKey:"AIzaSyAjfsircgUxmgVHPiaATyMXeqBgUy0Bkto",authDomain:"maeridi-db8fa.firebaseapp.com",projectId:"maeridi-db8fa",storageBucket:"maeridi-db8fa.firebasestorage.app",messagingSenderId:"1039188547991",appId:"1:1039188547991:web:f21728b7dc3d503061ccd2"})),'stores',q.get('id')))).data();
+ if(!s||!s.active||!(s.expiresAt>Date.now()))throw 0;document.title=s.name;render(s)}
+ catch{app.textContent='هذا المتجر غير متاح: غير منشور أو موقوف أو انتهى اشتراكه.'}}
+</script></body></html>
