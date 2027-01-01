@@ -27,7 +27,9 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <div class="row"><button class="alt" data-del="logo">حذف الشعار</button><button class="alt" data-del="banner">حذف البنر</button></div>
 <div class="row"><label>رئيسي<input type="color" id="main"></label><label>الخلفية<input type="color" id="bg"></label><label>الأزرار<input type="color" id="btn"></label></div>
 <select id="cols"><option value="1">منتج في كل صف</option><option value="2">منتجان في كل صف</option></select>
-<label>كم منتج عندك؟ (لين 20)<input type="number" id="count" min="1" max="20" inputmode="numeric" placeholder="مثال: 20"></label><button id="make">جهّز الخانات</button><div id="products" style="margin-block:10px"></div><button id="add">إضافة منتج</button></div>
+<p><b id="left"></b></p><label>كم منتج تبي تضيف؟<input type="number" id="count" min="1" inputmode="numeric" placeholder="مثال: 5"></label>
+<div class="row"><button id="make">جهّز الخانات</button><button class="alt" id="add">إضافة منتج</button><button class="alt" id="edit">تعديل المنتجات</button></div>
+<div id="panel" hidden><div id="products" style="margin-block:10px"></div><button id="saveAll" style="width:100%">حفظ الكل</button></div></div>
 <div><p>اضغط أي عنصر في المعاينة لتكبيره أو تصغيره</p><div class="row" id="size" hidden><b id="sizeName"></b><button data-z="1">تكبير +</button><button data-z="-1">تصغير −</button></div>
 <iframe id="pv" src="store.html?preview=1" title="معاينة المتجر"></iframe><button id="close" hidden>إغلاق المعاينة</button>
 <div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div><p id="link"></p></div></div></section></main>
@@ -44,10 +46,11 @@ let d=blank(),user=null,store=null,sel='',timer,ready=false;
 const key=()=>'md:'+(user?.uid||'guest'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const status=t=>$('status').textContent=t;
 const send=()=>$('pv').contentWindow.postMessage({d,live:!!store},location.origin);
-function change(){const t=Date.now(),k=key(),snap=structuredClone(d),u=user;send();
+function count(){const n=d.products.filter(p=>p.name||p.price||p.desc||p.img).length;$('left').textContent='أضفت '+n+'، باقي لك '+(20-n)+' منتج'}
+function change(){count();const t=Date.now(),k=key(),snap=structuredClone(d),u=user;send();
  try{localStorage.setItem(k,JSON.stringify({t,d:snap}));status('محفوظ في الأرشيف على جهازك')}catch{status('مساحة الجهاز ممتلئة')}
  clearTimeout(timer);if(u)timer=setTimeout(async()=>{try{await setDoc(doc(db,'drafts',u.uid),{t,d:snap});status('محفوظ في الأرشيف والسحابة')}catch{status('محفوظ على جهازك، تعذر حفظ السحابة')}},900)}
-function fill(){fields.forEach(f=>$(f).value=d[f]);const box=$('products');box.innerHTML='';
+function fill(){count();fields.forEach(f=>$(f).value=d[f]);const box=$('products');box.innerHTML='';
  d.products.forEach((p,i)=>{const e=document.createElement('div');e.className='box';e.style.marginBottom='8px';
  e.innerHTML='<b>منتج '+(i+1)+(p.img?' (الصورة مضافة ✓)':'')+'</b><input maxlength="80" data-f="name" placeholder="اسم المنتج"><input maxlength="30" data-f="price" placeholder="السعر"><input maxlength="200" data-f="desc" placeholder="الوصف"><input type="file" accept="image/*"><div class="row"><button class="alt">رفع لأعلى</button><button class="alt">حذف المنتج</button></div>';
  e.querySelectorAll('[data-f]').forEach(x=>{x.value=p[x.dataset.f];x.oninput=()=>{p[x.dataset.f]=x.value;change()}});
@@ -62,8 +65,10 @@ async function refit(){const fit=async(o,k,max,cap)=>{if(o[k]?.length>cap)o[k]=a
 fields.forEach(f=>$(f).oninput=()=>{d[f]=$(f).value;change()});
 document.querySelectorAll('[data-img]').forEach(x=>x.onchange=async()=>{const k=x.dataset.img,v=await shrink(x.files[0],k==='logo'?300:1100,k==='logo'?40000:150000);if(v){d[k]=v;change()}});
 document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{d[x.dataset.del]='';change()});
-$('make').onclick=()=>{const n=Math.min(20,Math.floor(+$('count').value));if(!(n>0))return alert('اكتب عدد المنتجات');while(d.products.length<n)d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
-$('add').onclick=()=>{if(d.products.length>=20)return alert('الحد 20 منتجاً');d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
+$('make').onclick=()=>{const n=Math.min(20-d.products.length,Math.floor(+$('count').value));if(20-d.products.length<1)return alert('الخانات كاملة (20)، عدّل أو احذف من «تعديل المنتجات»');if(!(n>0))return alert('اكتب عدد المنتجات');for(let i=0;i<n;i++)d.products.push({name:'',price:'',desc:'',img:''});$('count').value='';$('panel').hidden=false;fill();change()};
+$('edit').onclick=()=>{$('panel').hidden=!$('panel').hidden};
+$('saveAll').onclick=()=>{change();$('panel').hidden=true;if(live())$('publish').onclick();else alert('تم حفظ الكل في الأرشيف، اضغط «نشر» إذا جاهز')};
+$('add').onclick=()=>{if(d.products.length>=20)return alert('الحد 20 منتجاً');$('panel').hidden=false;d.products.push({name:'',price:'',desc:'',img:''});fill();change()};
 const names={title:'اسم المتجر',desc:'النبذة',logo:'الشعار',banner:'البنر',item:'نص المنتجات',photo:'صور المنتجات'};
 addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data.ready){ready=true;send()}if(e.data.sel){sel=e.data.sel;$('size').hidden=false;$('sizeName').textContent=names[sel]}});
 document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{d.sizes[sel]=Math.min(1.8,Math.max(.6,(d.sizes[sel]||1)+.1*b.dataset.z));change()});
