@@ -18,6 +18,7 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <div class="box"><h3>🍰 حلويات منزلية</h3><p>كيكة التمر<b>85 ر.س</b></p><p>بوكس معمول<b>60 ر.س</b></p><p>تشيز كيك<b>110 ر.س</b></p></div>
 <div class="box"><h3>🌸 عطور وبخور</h3><p>عطر 50 مل<b>120 ر.س</b></p><p>دهن عود<b>150 ر.س</b></p><p>مبثوث<b>45 ر.س</b></p></div></div></section>
 <section><h2>ثلاث خطوات</h2><ol><li>جهّز متجرك وشاهده مباشرة.</li><li>اطلب كود التفعيل بالواتساب.</li><li>انشر وشارك رابطك.</li></ol></section>
+<section><button class="alt" id="showTerms">الشروط والأحكام</button></section>
 </main>
 <main id="editor" hidden><section>
 <div class="row"><button class="alt" id="back">الرئيسية</button><b id="status">مسودة</b></div><p class="box" id="days" hidden style="margin-bottom:10px;font-weight:600"></p>
@@ -35,6 +36,17 @@ iframe{width:100%;height:600px;border:1px solid #cdd8da;border-radius:18px;backg
 <iframe id="pv" src="store.html?preview=1" title="معاينة المتجر"></iframe><button id="close" hidden>إغلاق المعاينة</button>
 <div class="row"><button class="alt" id="full">معاينة كاملة</button><button id="publish">نشر</button></div></div></div></section></main>
 <dialog id="auth"><h3>حسابك</h3><input id="email" type="email" placeholder="البريد"><input id="pass" type="password" placeholder="كلمة السر (6 أحرف فأكثر)"><div class="row"><button id="login">دخول</button><button class="alt" id="signup">إنشاء حساب</button><button class="alt" id="google">المتابعة عبر قوقل</button><button class="alt" onclick="auth.close()">إغلاق</button></div></dialog>
+<dialog id="terms" style="max-height:85vh;overflow:auto"><h3>شروط استخدام معرضي</h3><ol style="padding-inline-start:20px">
+<li>يمنع عرض أي محتوى مخل بالآداب العامة أو مسيء.</li>
+<li>يمنع عرض أو بيع الممنوعات نظاماً (مثل المخدرات والأسلحة والتبغ والأدوية) والسلع المقلدة.</li>
+<li>يمنع استخدام صور أو شعارات لا تملك حق استخدامها.</li>
+<li>الاشتراك 59 ريالاً لمدة سنة من التفعيل، وبعدها يتوقف المتجر حتى التجديد.</li>
+<li>لا تسترد الرسوم بعد تفعيل المتجر والاستفادة منه، وذلك دون إخلال بحقوقك النظامية.</li>
+<li>التاجر مسؤول عن منتجاته وأسعاره وطلبات زبائنه وتوصيلها واسترجاعها.</li>
+<li>معرضي يعرض المتجر فقط، ولا يستلم أموال الزبائن ولا يتدخل في البيع.</li>
+<li>للإدارة إيقاف أي متجر يخالف الشروط دون استرداد الرسوم، فيما لا يخالف النظام.</li>
+<li>بيانات المتجر المنشور (ومنها رقم الجوال) تظهر لكل من يملك الرابط.</li></ol>
+<div class="row"><button id="agree">أوافق على الشروط</button><button class="alt" id="refuse">لا أوافق</button></div></dialog>
 <dialog id="pay"><h3>تفعيل المتجر: 59 ريال / سنة</h3><p>اشتراك سنوي وليس شهرياً.</p><a class="btn" id="wa" target="_blank" rel="noopener">اطلب الكود بالواتساب</a><input id="code" maxlength="12" placeholder="كود التفعيل (12 خانة)" style="margin-top:10px"><div class="row"><button id="activate">تفعيل ونشر</button><button class="alt" onclick="pay.close()">إغلاق</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
@@ -88,7 +100,14 @@ function showLink(){const u=new URL('store.html?id='+user.uid,location.href).hre
 const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 try{if(localStorage.getItem('md_seen')!==day)setDoc(doc(db,'stats',day),{n:increment(1)},{merge:true}).then(()=>localStorage.setItem('md_seen',day)).catch(()=>{})}catch{}
 $('dl').onclick=()=>{const q=$('qr').querySelector('canvas'),c=document.createElement('canvas');c.width=c.height=q.width+80;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(q,40,40);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='barcode.png';a.click()};
-A.onAuthStateChanged(au,async u=>{user=u;$('authBtn').textContent=u?'خروج':'تسجيل الدخول';
+$('showTerms').onclick=()=>{$('agree').textContent='تمام';$('refuse').hidden=true;$('terms').showModal()};
+$('terms').oncancel=e=>e.preventDefault();
+$('agree').onclick=()=>{$('terms').close();if(user){try{localStorage.setItem('md_terms:'+user.uid,'1')}catch{}setDoc(doc(db,'users',user.uid),{termsAt:Date.now()},{merge:true}).catch(()=>{})}};
+$('refuse').onclick=()=>A.signOut(au).then(()=>location.reload());
+A.onAuthStateChanged(au,async u=>{user=u;
+ let ok=false;try{ok=u&&localStorage.getItem('md_terms:'+u.uid)}catch{}
+ if(u&&!ok&&!$('terms').open){$('agree').textContent='أوافق على الشروط';$('refuse').hidden=false;$('terms').showModal()}
+ $('authBtn').textContent=u?'خروج':'تسجيل الدخول';
  let local=read(key());
  if(u){try{setDoc(doc(db,'users',u.uid),{email:u.email,lastLogin:Date.now()},{merge:true});
   const [c,s]=await Promise.all([getDoc(doc(db,'drafts',u.uid)),getDoc(doc(db,'stores',u.uid))]);store=s.data()||null;
